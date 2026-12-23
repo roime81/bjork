@@ -146,7 +146,13 @@ test("signed checkout is amount-bound, replay-safe and revoked by refund", () =>
   };
   assert.throws(() => webhook("{}", "forged"));
   run(
-    "INSERT INTO orders(id,uid,pid,amount,status,checkout) SELECT 'order',owner,id,500,'pending','cs_1' FROM products LIMIT 1",
+    "INSERT INTO users(id,email,name) VALUES('payer','payer@example.org','Payer')",
+  );
+  run(
+    "INSERT INTO products(id,owner,price) VALUES('paid-product','payer',500)",
+  );
+  run(
+    "INSERT INTO orders(id,uid,pid,amount,status,checkout) VALUES('order','payer','paid-product',500,'pending','cs_1')",
   );
   const s = {
     id: "cs_1",
